@@ -1,7 +1,7 @@
 defmodule Spectre.Directive.ServerToolTest do
   use ExUnit.Case, async: true
   alias Spectre.Directive.ServerTool
-  alias Spectre.GAM.Canonical.Value
+  alias Spectre.GAM.Value
 
   test "pure mission crosses the Server boundary as canonical state and plain request" do
     attrs = %{mission: "Inspect a site", reasoner: :model}

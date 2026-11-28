@@ -7,7 +7,7 @@ defmodule Spectre.Directive.ServerTool do
   `:reason`, obtains user answers for questions, and proposes effects through
   GAM for `:invoke`. This adapter never starts a second actor or invokes a target.
   """
-  alias Spectre.GAM.Canonical.Value
+  alias Spectre.GAM.Value
   alias SpectreDirective.Loop.State
 
   @records [
