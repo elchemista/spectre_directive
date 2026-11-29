@@ -47,7 +47,7 @@ defmodule Spectre.Directive do
 
   use Spectre.Stack.Installable,
     id: :directive,
-    version: "0.2.0",
+    version: "0.2.1",
     contract: 1,
     spectre: "~> 0.5.0",
     provides: [{:service, :continuity}],

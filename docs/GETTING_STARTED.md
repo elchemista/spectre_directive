@@ -14,7 +14,7 @@ Add Spectre Directive to `mix.exs`:
 def deps do
   [
     {:spectre, "~> 0.5.0"},
-    {:spectre_directive, github: "elchemista/spectre_directive", branch: "main"}
+    {:spectre_directive, github: "elchemista/spectre_directive", tag: "v0.2.1"}
   ]
 end
 ```

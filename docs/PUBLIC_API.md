@@ -1,10 +1,10 @@
-# Spectre Directive public API — 0.2.0
+# Spectre Directive public API — 0.2.1
 
 [Current README](../README.md) · [AgentServer 0.4](SPECTRE_0_4.md) · [Migration](MIGRATING_TO_0_4.md)
 
 Pure reducer and standalone OTP examples remain supported. Agent `handle_directive` and Turn-handler sections refer to the retained legacy integration.
 
-This file is the normative public API manifest for Spectre Directive `0.2.0`.
+This file is the normative public API manifest for Spectre Directive `0.2.1`.
 This package targets Spectre `0.4.1`. Compatibility
 guarantees apply only to the
 modules and callables listed below. Any module, function, macro, or callback

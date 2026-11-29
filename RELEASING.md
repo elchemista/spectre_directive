@@ -32,11 +32,12 @@ the lock and validate against the published dependency.
 
 ## Publish on GitHub
 
-Create and push an annotated tag matching the Mix version:
+Create and push an annotated tag using the Mix version with a `v` prefix.
+Replace `VERSION` with the version in `mix.exs`.
 
 ```bash
-git tag -a VERSION -m "Release VERSION"
-git push origin VERSION
+git tag -a vVERSION -m "Release VERSION"
+git push origin refs/tags/vVERSION
 ```
 
 Create a GitHub Release for that tag using the matching changelog section as
