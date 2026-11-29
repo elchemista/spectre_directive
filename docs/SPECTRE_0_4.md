@@ -155,8 +155,8 @@ An invocation retired by a revision also returns an error and stays blocked.
 The integration test exercises this path with two missions, a deterministic
 model, and a GAM-governed effect. It also checks failure isolation and named
 reuse. From this repository, run
-`SPECTRE_PATH=../spectre mix test test/directive_activity_test.exs`. Run
-`SPECTRE_PATH=../spectre mix run examples/agent_server_activity.exs` to classify
+`mix test test/directive_activity_test.exs`. Run
+`mix run examples/agent_server_activity.exs` to classify
 ordinary text, keep chat history, start two unnamed missions and keep chatting.
 The script revises one by its reference, answers the other, and shows how the
 default lifecycle reports a provider failure. Its local adapters use fixed
@@ -290,14 +290,14 @@ integration are documented in the
 [reducer/OTP guide](REDUCER_AND_OTP_RUNTIME.md) and
 [legacy Agent guide](SPECTRE_AGENT_INTEGRATION.md).
 
-## Server lifecycle and Skills
+## Server lifecycle and mounted Activities
 
 Return the context produced by the helper. The Server queues the command and
 delivers the result to `handle_result/3` with the `on_result:` tag. It owns
 checkpointing, pending consent and recovery; package installation grants no
 authority. An uncertain effect needs reconciliation rather than a blind retry.
 
-The helper also works in mounted Skill Servers, which share the root GAM Domain
-and keep separate state and checkpoints. See [Stack tools](https://github.com/elchemista/spectre/blob/0.4.0/docs/STACK_TOOLS.md),
-[Managed GAM](https://github.com/elchemista/spectre/blob/0.4.0/docs/MANAGED_GAM.md) and the [Skill guide](https://github.com/elchemista/spectre/blob/0.4.0/docs/SKILLS.md)
+The helper also works in mounted Activity Servers, which share the Root GAM Domain
+and keep separate state and checkpoints. See [Stack tools](https://github.com/elchemista/spectre/blob/0.5.0/docs/STACK_TOOLS.md),
+[Managed GAM](https://github.com/elchemista/spectre/blob/0.5.0/docs/MANAGED_GAM.md) and [Mounted Activities](https://github.com/elchemista/spectre/blob/0.5.0/docs/ACTIVITY_MOUNTS.md)
 for the shared runtime contracts. Native APIs remain caller-owned.

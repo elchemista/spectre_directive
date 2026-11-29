@@ -366,7 +366,7 @@ conversation loop over user-owned requests.
 
 ## Historical Spectre Agent integration
 
-The examples below use the earlier Agent turn API. See [Directive with AgentServer](SPECTRE_0_4.md) for 0.4.2.
+The examples below use the earlier Agent turn API. See [Directive with AgentServer](SPECTRE_0_4.md) for Spectre 0.5.
 
 Selecting a Stack containing Directive installs its continuity configuration
 automatically. Add `turn_handler: true` to that installation only when stored

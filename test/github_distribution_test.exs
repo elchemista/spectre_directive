@@ -13,7 +13,7 @@ defmodule SpectreDirective.GitHubDistributionTest do
         assert opts[:override]
 
       _unset ->
-        assert dependency == {:spectre, "~> 0.4.1"}
+        assert dependency == {:spectre, "~> 0.5.0"}
     end
 
     assert config[:package][:licenses] == ["Apache-2.0"]

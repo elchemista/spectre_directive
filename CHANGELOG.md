@@ -9,6 +9,9 @@
   scoped tools, and user replies while the Root remains available for other turns.
 - Run several missions independently and address them by Activity reference.
   A revised mission keeps its Activity reference and invalidates earlier replies.
+- Enable chat controls to compose, inspect, revise, stop and retry missions.
+- Set `allow_new_plans: false` to require a developer-authored plan and run it
+  in fixed mode.
 - Use `Spectre.Directive.Activity` in a custom Activity to continue an
   application workflow from a correlated tool result.
 
@@ -20,7 +23,7 @@
 
 ### Compatibility
 
-- The native Activity requires Spectre `~> 0.4.1`. The pure reducer, generated
+- Directive requires Spectre `~> 0.5.0`. The pure reducer, generated
   `directive/3` helper and standalone OTP runtime retain their existing entry points.
 - Consequential tool calls use the host's GAM permissions and consent lifecycle.
 

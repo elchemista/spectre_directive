@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: ["0.4.2"]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -16,8 +16,6 @@ concurrency:
 env:
   ELIXIR_VERSION: "1.19.x"
   OTP_VERSION: "28.x"
-  SPECTRE_REF: "c78cf439c7bbaba1c3823a4f4a2cd4fb28b6e3d0"
-  SPECTRE_PATH: ${{ github.workspace }}/.ci/spectre
 
 jobs:
   test:
@@ -30,14 +28,6 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v6
         with:
-          persist-credentials: false
-
-      - name: Check out Spectre 0.4.2
-        uses: actions/checkout@v6
-        with:
-          repository: elchemista/spectre
-          ref: ${{ env.SPECTRE_REF }}
-          path: .ci/spectre
           persist-credentials: false
 
       - name: Set up Elixir and Erlang/OTP
@@ -72,14 +62,6 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v6
         with:
-          persist-credentials: false
-
-      - name: Check out Spectre 0.4.2
-        uses: actions/checkout@v6
-        with:
-          repository: elchemista/spectre
-          ref: ${{ env.SPECTRE_REF }}
-          path: .ci/spectre
           persist-credentials: false
 
       - name: Set up Elixir and Erlang/OTP

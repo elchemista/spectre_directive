@@ -2,7 +2,7 @@
 
 [Current README](../README.md) · [AgentServer 0.4](SPECTRE_0_4.md) · [Migration](MIGRATING_TO_0_4.md)
 
-The Instance and turn-handler examples below target the earlier Spectre API. For 0.4.2, start an Activity and send input to the AgentServer as shown in the [current integration guide](SPECTRE_0_4.md). The pure reducer and standalone OTP runtime remain available.
+The Instance and turn-handler examples below target the earlier Spectre API. For 0.5, start an Activity and send input to the AgentServer as shown in the [current integration guide](SPECTRE_0_4.md). The pure reducer and standalone OTP runtime remain available.
 
 Spectre Agent and Spectre Directive own different state:
 

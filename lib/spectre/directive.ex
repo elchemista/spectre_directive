@@ -2,11 +2,11 @@ defmodule Spectre.Directive do
   @moduledoc """
   Authored and emergent missions, available as a pure reducer or an OTP runtime.
 
-  Install Directive in a Spectre 0.4.2 Stack, then start a mission from a
+  Install Directive in a Spectre 0.5 Stack, then start a mission from a
   Server callback with `start_activity(ctx, {:directive, :mission}, %{goal: goal})`.
   See `Spectre.Directive.Activity` for the supported options and model protocol.
 
-  In Spectre 0.4, installing Directive in a Stack and selecting that Stack through
+  Installing Directive in a Stack and selecting that Stack through
   `use Spectre.Server, tools: MyApp.AI` generates the private
   `directive(ctx, operation, opts)` helper. Its `:new`, `:next`, `:respond` and
   `:inform` operations advance a bounded, portable mission state and return a
@@ -15,7 +15,7 @@ defmodule Spectre.Directive do
   The application handles model, question and confirmation requests in Server
   callbacks. Effectful invocation is proposed through the host's GAM binding;
   planning or installing Directive grants no authority. The Server remains the
-  owner of continuations and recovery. See the [0.4 integration guide](SPECTRE_0_4.md)
+  owner of continuations and recovery. See the [AgentServer integration guide](SPECTRE_0_4.md)
   and [Governed Act Model](https://spectre.guide/en/governed-act-model).
 
   Native `SpectreDirective` reducers and the optional supervised mission runtime
@@ -49,7 +49,7 @@ defmodule Spectre.Directive do
     id: :directive,
     version: "0.2.0",
     contract: 1,
-    spectre: "~> 0.4.2",
+    spectre: "~> 0.5.0",
     provides: [{:service, :continuity}],
     requires: [],
     conflicts: [],
