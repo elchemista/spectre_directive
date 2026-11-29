@@ -3,11 +3,16 @@
 Directive runs resumable missions for Elixir agents. It holds a mission, plan
 and working context, and advances them one correlated request at a time.
 
-With Spectre 0.4.1, install Directive in the Stack and start an Activity when
+With Spectre 0.5, install Directive in the Stack and start an Activity when
 the agent receives a mission. It uses the Agent's model and scoped tools while
 the Root continues handling chat. Consequential operations use the same GAM
 Domain and approval flow as the Root. The pure reducer and standalone OTP
 runtime are also available to other Elixir hosts.
+
+Choose who defines the steps when installing Directive in your Stack.
+`allow_new_plans: true` (the default) lets a mission compose a plan from a goal.
+`allow_new_plans: false` requires an initial plan from the application and runs
+it in fixed mode. You can enable chat controls with either setting.
 
 ```mermaid
 flowchart LR
@@ -20,19 +25,19 @@ flowchart LR
 
 ## Installation
 
-Add the packages to your application.
+Add Spectre from Hex and Directive from GitHub to your application.
 
 ```elixir
 defp deps do
   [
-    {:spectre, "~> 0.4.1"},
-    {:spectre_directive, "~> 0.2.0"}
+    {:spectre, "~> 0.5.0"},
+    {:spectre_directive, github: "elchemista/spectre_directive", tag: "v0.2.1"}
   ]
 end
 ```
 
 Use `SPECTRE_PATH=../spectre mix test` to try this repository with a local
-Spectre 0.4.1 checkout. To try both checkouts from your application, use local
+Spectre 0.5 checkout. To try both checkouts from your application, use local
 dependencies with paths relative to your application.
 
 ```elixir
@@ -107,30 +112,30 @@ extension have their own confirmation callbacks.
 - [Migration from the 0.3 integration](docs/MIGRATING_TO_0_4.md)
 - [Standalone and retained runtime reference](docs/REDUCER_AND_OTP_RUNTIME.md)
 - [Public API](docs/PUBLIC_API.md) and [changelog](CHANGELOG.md)
-- [Governed Act Model](https://spectre.guide/en/governed-act-model) and [core tool lifecycle](https://github.com/elchemista/spectre/blob/0.4.0/docs/STACK_TOOLS.md)
+- [Governed Act Model](https://spectre.guide/en/governed-act-model) and [core tool lifecycle](https://github.com/elchemista/spectre/blob/0.5.0/docs/STACK_TOOLS.md)
 
 ## Runtime and examples
 
-Try an [AgentServer mission](examples/agent_server_activity.exs) with the local
-Spectre checkout. The Agent classifies chat and work requests. The Root keeps
+Try an [AgentServer mission](examples/agent_server_activity.exs) from this
+repository. The Agent classifies chat and work requests. The Root keeps
 a small chat history while two missions run, revises one by reference and
 answers the other by its wait reference. Local provider fixtures make the
 example repeatable without credentials.
 
 ```bash
-SPECTRE_PATH=../spectre mix run examples/agent_server_activity.exs
+mix run examples/agent_server_activity.exs
 ```
 
-The generated `directive` helper also works in [Skill Server callbacks](https://github.com/elchemista/spectre/blob/0.4.0/docs/SKILLS.md).
-Skills share the root's GAM Domain; enable governed operations on the root and
+The generated `directive` helper also works in [mounted Activity Server callbacks](https://github.com/elchemista/spectre/blob/0.5.0/docs/ACTIVITY_MOUNTS.md).
+Mounted Activities share the Root's GAM Domain. Enable governed operations on the Root and
 allow them in the mount's `governed:` references. The
-[core tool guide](https://github.com/elchemista/spectre/blob/0.4.0/docs/STACK_TOOLS.md) covers scheduling and recovery;
-[Managed GAM](https://github.com/elchemista/spectre/blob/0.4.0/docs/MANAGED_GAM.md) covers consent and registered execution.
+[core tool guide](https://github.com/elchemista/spectre/blob/0.5.0/docs/STACK_TOOLS.md) covers scheduling and recovery.
+[Managed GAM](https://github.com/elchemista/spectre/blob/0.5.0/docs/MANAGED_GAM.md) covers consent and registered execution.
 
 Run the AgentServer integration test from this repository to see two concurrent
 missions, a targeted answer and a governed publication. The test uses a
 deterministic model and requires no credentials.
 
 ```bash
-SPECTRE_PATH=../spectre mix test test/directive_activity_test.exs
+mix test test/directive_activity_test.exs
 ```

@@ -2,7 +2,7 @@
 
 [Current README](../README.md) · [AgentServer 0.4](SPECTRE_0_4.md) · [Migration](MIGRATING_TO_0_4.md)
 
-Pure reducer and standalone OTP examples remain supported. Agent `handle_directive` and Turn-handler sections refer to the retained legacy integration.
+The Instance and turn-handler examples below target the earlier Spectre API. For 0.5, start an Activity and send input to the AgentServer as shown in the [current integration guide](SPECTRE_0_4.md). The pure reducer and standalone OTP runtime remain available.
 
 Spectre Agent and Spectre Directive own different state:
 
@@ -25,7 +25,7 @@ There are two valid conversation modes:
 
 | Mode | Start | Answer the user request | Lifetime |
 | --- | --- | --- | --- |
-| Persisted Agent turns | `start_directive_turn/3` from a route | another ordinary `Spectre.ask/3` with the same conversation id | snapshot per boundary; no waiting pid |
+| Persisted Agent turns | `start_directive_turn/3` from a route | another ordinary `Spectre.ask(agent, input, opts)` with the same conversation id | snapshot per boundary; no waiting pid |
 | Live mission | `start_directive/2` | `reply/3` or correlated `respond/3` | one supervised mission process |
 
 Use persisted turns for request/response chat, HTTP, and agent-to-agent
@@ -369,7 +369,7 @@ IO.puts(second.payload.question)
 :ok = Spectre.Directive.stop(mission)
 ```
 
-In this mode an answer is deliberately not another `Spectre.ask/3`: the host
+In this mode an answer is deliberately not another `Spectre.ask(agent, input, opts)`: the host
 already owns and addresses the live mission. `reply/3` refuses internal
 `:reason` and `:invoke` requests; the Agent-backed automatic runtime resolves
 those itself.

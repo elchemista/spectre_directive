@@ -1,7 +1,16 @@
 defmodule Spectre.Directive.ServerToolTest do
   use ExUnit.Case, async: true
   alias Spectre.Directive.ServerTool
-  alias Spectre.GAM.Canonical.Value
+  alias Spectre.GAM.Value
+
+  test "Stack reducer observes the same authored plan policy as the Activity" do
+    ctx = %{config: %{options: [allow_new_plans: false]}}
+    attrs = %{mission: "Inspect a site", mode: :autonomous}
+    assert {:error, :authored_plan_required} = ServerTool.invoke(:new, attrs, ctx)
+
+    assert {:request, _, %{mode: :fixed}} =
+             ServerTool.invoke(:new, Map.put(attrs, :steps, [%{title: "Inspect"}]), ctx)
+  end
 
   test "pure mission crosses the Server boundary as canonical state and plain request" do
     attrs = %{mission: "Inspect a site", reasoner: :model}

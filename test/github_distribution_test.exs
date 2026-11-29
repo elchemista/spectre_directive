@@ -3,7 +3,7 @@ defmodule SpectreDirective.GitHubDistributionTest do
 
   test "Spectre uses Hex normally and the explicit compatibility path when requested" do
     config = Mix.Project.config()
-    assert config[:docs][:source_ref] == config[:version]
+    assert config[:docs][:source_ref] == "v#{config[:version]}"
     dependency = Enum.find(Keyword.fetch!(config, :deps), &(elem(&1, 0) == :spectre))
 
     case System.get_env("SPECTRE_PATH") do
@@ -13,7 +13,7 @@ defmodule SpectreDirective.GitHubDistributionTest do
         assert opts[:override]
 
       _unset ->
-        assert dependency == {:spectre, "~> 0.4.1"}
+        assert dependency == {:spectre, "~> 0.5.0"}
     end
 
     assert config[:package][:licenses] == ["Apache-2.0"]

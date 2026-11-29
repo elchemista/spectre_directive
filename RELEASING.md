@@ -1,14 +1,12 @@
 # Releasing
 
 This checklist prepares matching source and Hex artifacts. Validate against
-Spectre `~> 0.4.1`. Set `SPECTRE_PATH=../spectre` to test against a local checkout.
+Spectre `~> 0.5.0`. Set `SPECTRE_PATH=../spectre` to test against a local checkout.
 Tagging and publication are separate maintainer actions.
 
-The development CI uses `SPECTRE_PATH` and the Core commit pinned in
-`.github/workflows/ci.yml`. Update `SPECTRE_REF` to the final Core release
-commit before running the last source validation. After Core `0.4.1` is
-available on Hex, unset `SPECTRE_PATH`, run `mix deps.update spectre` to refresh
-the lock, and run the checklist against the Hex dependency.
+CI resolves Spectre from Hex with `mix.lock`. When updating the Core
+requirement, unset `SPECTRE_PATH`, run `mix deps.update spectre` to refresh
+the lock and validate against the published dependency.
 
 ## Prepare the release
 
@@ -34,11 +32,12 @@ the lock, and run the checklist against the Hex dependency.
 
 ## Publish on GitHub
 
-Create and push an annotated tag matching the Mix version:
+Create and push an annotated tag using the Mix version with a `v` prefix.
+Replace `VERSION` with the version in `mix.exs`.
 
 ```bash
-git tag -a VERSION -m "Release VERSION"
-git push origin VERSION
+git tag -a vVERSION -m "Release VERSION"
+git push origin refs/tags/vVERSION
 ```
 
 Create a GitHub Release for that tag using the matching changelog section as

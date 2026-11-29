@@ -437,6 +437,7 @@ defmodule SpectreDirective.Integration.SpectreAgent.Conversation do
       conversation_id =
         Keyword.get(opts, :directive_key) ||
           context_option(spectre_context, :directive_key) ||
+          field(spectre_context, :conversation_id) ||
           context_option(spectre_context, :conversation_id) ||
           state_conversation_id(spectre_context) ||
           input_meta(input, :conversation_id)

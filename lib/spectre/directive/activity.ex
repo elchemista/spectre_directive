@@ -125,7 +125,11 @@ defmodule Spectre.Directive.Activity do
     options = attrs |> Map.take(@mission_options) |> Map.put_new(:mode, :autonomous)
 
     with {:ok, settings} <- settings(attrs),
-         {:ok, state} <- SpectreDirective.new(options) do
+         {:ok, state} <-
+           Spectre.Directive.new_mission(
+             options,
+             ctx.agent.__spectre_config__()[:directive] || %{}
+           ) do
       ctx = assign(ctx, %{directive_settings: settings, directive_handoff: nil})
       advance(SpectreDirective.next(state), ctx)
     else
@@ -182,6 +186,25 @@ defmodule Spectre.Directive.Activity do
   @impl Spectre.Activity
   @spec handle_signal(term(), Context.t()) :: Context.t()
   def handle_signal(_signal, %{assigns: %{directive_handoff: %{}}} = ctx), do: ctx
+
+  def handle_signal(:status, ctx) do
+    case restore(ctx) do
+      {:ok, state} ->
+        step = SpectreDirective.Plan.current_step(state.plan)
+
+        status = %{
+          goal: state.mission.goal,
+          step: step && step.title,
+          version: state.plan.version,
+          steps: Enum.map(state.plan.steps, &Map.take(&1, [:title, :status]))
+        }
+
+        message_parent(ctx, {:mission_status, status})
+
+      {:error, reason} ->
+        failed(ctx, reason)
+    end
+  end
 
   def handle_signal({:revise, notes}, ctx) do
     with {:ok, state} <- restore(ctx),

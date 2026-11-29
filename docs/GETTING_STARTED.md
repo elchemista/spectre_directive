@@ -1,6 +1,6 @@
 # Standalone reducer quickstart
 
-[Current README](../README.md) · [AgentServer 0.4](SPECTRE_0_4.md) · [Migration](MIGRATING_TO_0_4.md)
+[Current README](../README.md) · [AgentServer integration](SPECTRE_0_4.md) · [Migration](MIGRATING_TO_0_4.md)
 
 This guide builds one complete Directive flow without an LLM, external service,
 or application framework. It shows where application code takes ownership of
@@ -13,8 +13,8 @@ Add Spectre Directive to `mix.exs`:
 ```elixir
 def deps do
   [
-    {:spectre, "~> 0.4.1"},
-    {:spectre_directive, "~> 0.2.0"}
+    {:spectre, "~> 0.5.0"},
+    {:spectre_directive, github: "elchemista/spectre_directive", tag: "v0.2.1"}
   ]
 end
 ```

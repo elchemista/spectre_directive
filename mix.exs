@@ -1,7 +1,7 @@
 defmodule SpectreDirective.MixProject do
   use Mix.Project
 
-  @version "0.2.0"
+  @version "0.2.1"
   @source_url "https://github.com/elchemista/spectre_directive"
 
   def project do
@@ -38,7 +38,7 @@ defmodule SpectreDirective.MixProject do
     [
       assets: %{"docs/assets" => "docs/assets", "examples" => "examples"},
       main: "readme",
-      source_ref: @version,
+      source_ref: "v#{@version}",
       extras: [
         "README.md",
         "docs/SPECTRE_0_4.md",
@@ -142,7 +142,7 @@ defmodule SpectreDirective.MixProject do
         {:spectre, path: Path.expand(path, __DIR__), override: true}
 
       _unset ->
-        {:spectre, "~> 0.4.1"}
+        {:spectre, "~> 0.5.0"}
     end
   end
 
@@ -152,7 +152,7 @@ defmodule SpectreDirective.MixProject do
       links: %{
         "GitHub" => @source_url,
         "Documentation" => "https://hexdocs.pm/spectre_directive/#{@version}",
-        "Changelog" => "#{@source_url}/blob/#{@version}/CHANGELOG.md"
+        "Changelog" => "#{@source_url}/blob/v#{@version}/CHANGELOG.md"
       },
       files:
         ~w(lib priv docs examples mix.exs .formatter.exs README.md CHANGELOG.md SECURITY.md LICENSE)

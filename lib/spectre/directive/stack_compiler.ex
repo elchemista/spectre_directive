@@ -13,7 +13,8 @@ defmodule Spectre.Directive.StackCompiler do
         resident_runs: 1
       )
 
-    with :ok <- validate_turn_handler(opts) do
+    with :ok <- validate_turn_handler(opts),
+         :ok <- validate_new_plans(Keyword.get(opts, :allow_new_plans, true)) do
       compile_declarations(declarations, default_config(opts))
     end
   end
@@ -73,6 +74,9 @@ defmodule Spectre.Directive.StackCompiler do
 
   @spec valid_module?(term()) :: boolean()
   defp valid_module?(module), do: is_atom(module) and not is_nil(module)
+
+  defp validate_new_plans(value) when is_boolean(value), do: :ok
+  defp validate_new_plans(value), do: {:error, {:invalid_allow_new_plans, value}}
 
   @spec validate_turn_handler(keyword()) :: :ok | {:error, term()}
   defp validate_turn_handler(opts) do

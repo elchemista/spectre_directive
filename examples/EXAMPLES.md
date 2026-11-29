@@ -6,7 +6,7 @@ is required.
 
 | Example | What it demonstrates | Command |
 | --- | --- | --- |
-| `agent_server_activity.exs` | Concurrent Directive missions, revision by reference and provider failure reporting | `SPECTRE_PATH=../spectre mix run examples/agent_server_activity.exs` |
+| `agent_server_activity.exs` | Concurrent Directive missions, revision by reference and provider failure reporting | `mix run examples/agent_server_activity.exs` |
 | `pure_loop.exs` | Manually driving every pure reducer boundary | `mix run examples/pure_loop.exs` |
 | `automatic_runtime.exs` | Supervised automatic reasoner and invocation execution | `mix run examples/automatic_runtime.exs` |
 | `dsl_showcase.exs` | Named directives, all authored DSL declarations, policy, and completion callbacks | `mix run examples/dsl_showcase.exs` |
@@ -47,13 +47,13 @@ Resolve every model-generated symbolic invocation in
 function, behaviour module, or MFA explicitly marks that target as trusted;
 unresolved strings are never executed.
 
-The two runnable Agent examples show both conversation contracts:
+The following examples use the earlier Agent turn API. For Spectre 0.5 run `mix run examples/agent_server_activity.exs`.
 
 - `spectre_agent.exs` keeps one live mission pid; `await_input/2` returns the
   first question and each `reply/3` advances it;
 - `persistent_spectre_agent.exs` configures `Spectre.Directive.Store`, starts
   from an Agent route, and resumes every answer through an ordinary
-  `Spectre.ask/3` carrying the same conversation id. Each external message also
+  `Spectre.ask(agent, input, opts)` carrying the same conversation id. Each external message also
   carries a stable turn id; the example retries the completed turn and receives
   the stored reply without advancing the mission twice. Its in-memory Store
   serializes revision checks in one local process; use a transactional Store

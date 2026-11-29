@@ -1,4 +1,49 @@
-# Directive with Spectre 0.4.1 AgentServer
+# Directive with Spectre AgentServer
+
+## Compose and control missions in chat
+
+Enable the conversation integration on the installation that owns missions.
+
+```elixir
+install Spectre.Directive, chat: [model: MyApp.Model, tools: %{"lookup" => {:catalog, :lookup}}]
+```
+
+The installation option `allow_new_plans` defaults to `true` for compatibility.
+To run only developer-authored plans, configure the Stack and start a mission
+from a Server callback with explicit steps:
+
+```elixir
+# Stack
+install Spectre.Directive, allow_new_plans: false, chat: [model: MyApp.Model]
+
+# Server callback
+start_activity(ctx, {:directive, :mission}, %{
+  goal: "Review a shipment",
+  steps: [%{id: "check", title: "Check the tracking record"}]
+})
+```
+
+With this setting, the installed Activity and the Stack reducer's `:new`
+operation reject an empty plan with `:authored_plan_required`. Supplied steps
+run in `:fixed` mode even if the caller requests `:autonomous`. A model can
+still answer questions about a step or select an allowed tool. It cannot
+create another step or replace the plan. Chat can inspect, stop or request
+a retry of existing missions. With no eligible missions, Directive passes
+the turn to the normal router without calling the chat model.
+For per-mission approval of generated changes, enable new plans and start
+that mission with `mode: :guided`.
+
+The package receives the current message, recent turns and active mission references.
+It can pass a turn back to normal routing, create an Activity from a goal, request the
+current plan, revise a running mission, or cancel it. When more than one mission fits,
+the user can name the execution reference. A chat-created mission can invoke only
+the tool aliases supplied by the application. Governed tools use the AgentServer's GAM.
+
+The Root receives progress and results in `handle_activity/3`. In particular,
+`{:message, {:mission_status, status}}` contains the goal, plan version and steps.
+A revision retires the previous input request. Reply to the replacement request
+with its activity reference and the new pending ID and revision.
+
 
 [README](../README.md) · [Migration](MIGRATING_TO_0_4.md) · [Public API](PUBLIC_API.md)
 
@@ -110,8 +155,8 @@ An invocation retired by a revision also returns an error and stays blocked.
 The integration test exercises this path with two missions, a deterministic
 model, and a GAM-governed effect. It also checks failure isolation and named
 reuse. From this repository, run
-`SPECTRE_PATH=../spectre mix test test/directive_activity_test.exs`. Run
-`SPECTRE_PATH=../spectre mix run examples/agent_server_activity.exs` to classify
+`mix test test/directive_activity_test.exs`. Run
+`mix run examples/agent_server_activity.exs` to classify
 ordinary text, keep chat history, start two unnamed missions and keep chatting.
 The script revises one by its reference, answers the other, and shows how the
 default lifecycle reports a provider failure. Its local adapters use fixed
@@ -245,14 +290,14 @@ integration are documented in the
 [reducer/OTP guide](REDUCER_AND_OTP_RUNTIME.md) and
 [legacy Agent guide](SPECTRE_AGENT_INTEGRATION.md).
 
-## Server lifecycle and Skills
+## Server lifecycle and mounted Activities
 
 Return the context produced by the helper. The Server queues the command and
 delivers the result to `handle_result/3` with the `on_result:` tag. It owns
 checkpointing, pending consent and recovery; package installation grants no
 authority. An uncertain effect needs reconciliation rather than a blind retry.
 
-The helper also works in mounted Skill Servers, which share the root GAM Domain
-and keep separate state and checkpoints. See [Stack tools](https://github.com/elchemista/spectre/blob/0.4.0/docs/STACK_TOOLS.md),
-[Managed GAM](https://github.com/elchemista/spectre/blob/0.4.0/docs/MANAGED_GAM.md) and the [Skill guide](https://github.com/elchemista/spectre/blob/0.4.0/docs/SKILLS.md)
+The helper also works in mounted Activity Servers, which share the Root GAM Domain
+and keep separate state and checkpoints. See [Stack tools](https://github.com/elchemista/spectre/blob/0.5.0/docs/STACK_TOOLS.md),
+[Managed GAM](https://github.com/elchemista/spectre/blob/0.5.0/docs/MANAGED_GAM.md) and [Mounted Activities](https://github.com/elchemista/spectre/blob/0.5.0/docs/ACTIVITY_MOUNTS.md)
 for the shared runtime contracts. Native APIs remain caller-owned.

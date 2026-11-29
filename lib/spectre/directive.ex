@@ -2,11 +2,11 @@ defmodule Spectre.Directive do
   @moduledoc """
   Authored and emergent missions, available as a pure reducer or an OTP runtime.
 
-  Install Directive in a Spectre 0.4.1 Stack, then start a mission from a
+  Install Directive in a Spectre 0.5 Stack, then start a mission from a
   Server callback with `start_activity(ctx, {:directive, :mission}, %{goal: goal})`.
   See `Spectre.Directive.Activity` for the supported options and model protocol.
 
-  In Spectre 0.4, installing Directive in a Stack and selecting that Stack through
+  Installing Directive in a Stack and selecting that Stack through
   `use Spectre.Server, tools: MyApp.AI` generates the private
   `directive(ctx, operation, opts)` helper. Its `:new`, `:next`, `:respond` and
   `:inform` operations advance a bounded, portable mission state and return a
@@ -15,7 +15,7 @@ defmodule Spectre.Directive do
   The application handles model, question and confirmation requests in Server
   callbacks. Effectful invocation is proposed through the host's GAM binding;
   planning or installing Directive grants no authority. The Server remains the
-  owner of continuations and recovery. See the [0.4 integration guide](SPECTRE_0_4.md)
+  owner of continuations and recovery. See the [AgentServer integration guide](SPECTRE_0_4.md)
   and [Governed Act Model](https://spectre.guide/en/governed-act-model).
 
   Native `SpectreDirective` reducers and the optional supervised mission runtime
@@ -47,9 +47,9 @@ defmodule Spectre.Directive do
 
   use Spectre.Stack.Installable,
     id: :directive,
-    version: "0.2.0",
+    version: "0.2.1",
     contract: 1,
-    spectre: "~> 0.4.1",
+    spectre: "~> 0.5.0",
     provides: [{:service, :continuity}],
     requires: [],
     conflicts: [],
@@ -79,9 +79,39 @@ defmodule Spectre.Directive do
   @doc "Registers the on-demand `{:directive, :mission}` Activity type."
   @impl Spectre.Stack.Installable
   @spec integration(map() | keyword()) :: Spectre.Integration.t()
-  def integration(_config) do
-    Spectre.Integration.new()
-    |> Spectre.Integration.activity(:mission, Spectre.Directive.Activity)
+  def integration(config) do
+    integration =
+      Spectre.Integration.activity(
+        Spectre.Integration.new(),
+        :mission,
+        Spectre.Directive.Activity
+      )
+
+    options = Map.get(config, :options, [])
+
+    case Keyword.get(options, :chat, false) do
+      false ->
+        integration
+
+      chat when is_list(chat) ->
+        Spectre.Integration.service(
+          integration,
+          Spectre.Activity.Chat,
+          Spectre.Directive.Chat,
+          Keyword.put(chat, :allow_new_plans, Keyword.get(options, :allow_new_plans, true))
+        )
+    end
+  end
+
+  @doc false
+  def new_mission(attrs, config) do
+    with {:ok, state} <- SpectreDirective.new(attrs) do
+      cond do
+        Keyword.get(config[:options] || [], :allow_new_plans, true) -> {:ok, state}
+        state.plan.steps == [] -> {:error, :authored_plan_required}
+        true -> {:ok, %{state | mode: :fixed}}
+      end
+    end
   end
 
   @doc "Imports the Directive DSL and installs the appropriate host integration."

@@ -364,7 +364,9 @@ views. `pause/1`, `resume/1`, `cancel/2`, `stop/1`, and `await/2` manage the
 mission lifecycle. `await_input/2` and `reply/3` provide a synchronous
 conversation loop over user-owned requests.
 
-## Spectre Agent integration
+## Historical Spectre Agent integration
+
+The examples below use the earlier Agent turn API. See [Directive with AgentServer](SPECTRE_0_4.md) for Spectre 0.5.
 
 Selecting a Stack containing Directive installs its continuity configuration
 automatically. Add `turn_handler: true` to that installation only when stored
@@ -377,7 +379,7 @@ live mission pid; the host answers it with `reply/3` or correlated `respond/3`.
 With a Store, the Agent-local `use Spectre.Directive` form also registers an
 ordered Spectre turn handler;
 `start_directive_turn/3` snapshots the mission and later ordinary
-`Spectre.ask/3` calls resume it by conversation id.
+`Spectre.ask(agent, input, opts)` calls resume it by conversation id.
 
 ```elixir
 defmodule MyApp.ResearchAgent do
