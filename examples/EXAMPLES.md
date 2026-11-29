@@ -47,13 +47,13 @@ Resolve every model-generated symbolic invocation in
 function, behaviour module, or MFA explicitly marks that target as trusted;
 unresolved strings are never executed.
 
-The two runnable Agent examples show both conversation contracts:
+The following examples use the earlier Agent turn API. For 0.4.2 run `mix run examples/agent_server_activity.exs`.
 
 - `spectre_agent.exs` keeps one live mission pid; `await_input/2` returns the
   first question and each `reply/3` advances it;
 - `persistent_spectre_agent.exs` configures `Spectre.Directive.Store`, starts
   from an Agent route, and resumes every answer through an ordinary
-  `Spectre.ask/3` carrying the same conversation id. Each external message also
+  `Spectre.ask(agent, input, opts)` carrying the same conversation id. Each external message also
   carries a stable turn id; the example retries the completed turn and receives
   the stored reply without advancing the mission twice. Its in-memory Store
   serializes revision checks in one local process; use a transactional Store

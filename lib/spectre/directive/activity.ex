@@ -188,19 +188,21 @@ defmodule Spectre.Directive.Activity do
   def handle_signal(_signal, %{assigns: %{directive_handoff: %{}}} = ctx), do: ctx
 
   def handle_signal(:status, ctx) do
-    with {:ok, state} <- restore(ctx) do
-      step = SpectreDirective.Plan.current_step(state.plan)
+    case restore(ctx) do
+      {:ok, state} ->
+        step = SpectreDirective.Plan.current_step(state.plan)
 
-      status = %{
-        goal: state.mission.goal,
-        step: step && step.title,
-        version: state.plan.version,
-        steps: Enum.map(state.plan.steps, &Map.take(&1, [:title, :status]))
-      }
+        status = %{
+          goal: state.mission.goal,
+          step: step && step.title,
+          version: state.plan.version,
+          steps: Enum.map(state.plan.steps, &Map.take(&1, [:title, :status]))
+        }
 
-      message_parent(ctx, {:mission_status, status})
-    else
-      {:error, reason} -> failed(ctx, reason)
+        message_parent(ctx, {:mission_status, status})
+
+      {:error, reason} ->
+        failed(ctx, reason)
     end
   end
 
