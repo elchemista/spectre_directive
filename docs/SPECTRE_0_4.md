@@ -8,6 +8,31 @@ Enable the conversation integration on the installation that owns missions.
 install Spectre.Directive, chat: [model: MyApp.Model, tools: %{"lookup" => {:catalog, :lookup}}]
 ```
 
+The installation option `allow_new_plans` defaults to `true` for compatibility.
+To run only developer-authored plans, configure the Stack and start a mission
+from a Server callback with explicit steps:
+
+```elixir
+# Stack
+install Spectre.Directive, allow_new_plans: false, chat: [model: MyApp.Model]
+
+# Server callback
+start_activity(ctx, {:directive, :mission}, %{
+  goal: "Review a shipment",
+  steps: [%{id: "check", title: "Check the tracking record"}]
+})
+```
+
+With this setting, the installed Activity and the Stack reducer's `:new`
+operation reject an empty plan with `:authored_plan_required`. Supplied steps
+run in `:fixed` mode even if the caller requests `:autonomous`. A model can
+still answer questions about a step or select an allowed tool. It cannot
+create another step or replace the plan. Chat can inspect, stop or request
+a retry of existing missions. With no eligible missions, Directive passes
+the turn to the normal router without calling the chat model.
+For per-mission approval of generated changes, enable new plans and start
+that mission with `mode: :guided`.
+
 The package receives the current message, recent turns and active mission references.
 It can pass a turn back to normal routing, create an Activity from a goal, request the
 current plan, revise a running mission, or cancel it. When more than one mission fits,

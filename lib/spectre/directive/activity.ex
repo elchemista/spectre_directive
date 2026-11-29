@@ -125,7 +125,11 @@ defmodule Spectre.Directive.Activity do
     options = attrs |> Map.take(@mission_options) |> Map.put_new(:mode, :autonomous)
 
     with {:ok, settings} <- settings(attrs),
-         {:ok, state} <- SpectreDirective.new(options) do
+         {:ok, state} <-
+           Spectre.Directive.new_mission(
+             options,
+             ctx.agent.__spectre_config__()[:directive] || %{}
+           ) do
       ctx = assign(ctx, %{directive_settings: settings, directive_handoff: nil})
       advance(SpectreDirective.next(state), ctx)
     else

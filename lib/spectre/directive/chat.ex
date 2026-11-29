@@ -17,9 +17,20 @@ defmodule Spectre.Directive.Chat do
             (&1.status == :running or (&1.status == :failed and &1[:restartable] == true)))
       )
 
+    allow_new_plans = Keyword.get(opts, :allow_new_plans, true)
+
+    if missions == [] and not allow_new_plans do
+      :cont
+    else
+      interpret_missions(input, history, missions, type, opts, allow_new_plans)
+    end
+  end
+
+  defp interpret_missions(input, history, missions, type, opts, allow_new_plans) do
     turns = history |> Enum.take(-5) |> Enum.map(&Map.take(&1, [:user, :assistant]))
 
     data = %{
+      allow_new_plans: allow_new_plans,
       message: input.text,
       recent: turns,
       missions: Enum.map(missions, &Map.take(&1, [:ref, :label, :revision, :status]))
@@ -29,7 +40,16 @@ defmodule Spectre.Directive.Chat do
 
     with {:ok, text} <- Spectre.LLM.complete(prompt(data), model: model, purpose: :activity_chat),
          {:ok, decision} <- Codec.decode(text) do
-      decide(decision, type, missions, opts)
+      case {allow_new_plans, decision} do
+        {false, %{"action" => "start"}} ->
+          :cont
+
+        {false, %{"action" => "edit"}} ->
+          {:reply, "Il piano di questa missione è fissato dallo sviluppatore."}
+
+        _ ->
+          decide(decision, type, missions, opts)
+      end
     else
       _ -> :cont
     end
@@ -39,6 +59,7 @@ defmodule Spectre.Directive.Chat do
     """
     Interpret the latest user message in its conversation. Return one JSON object.
     Ordinary chat, requests handled by an existing route and answers to another flow use {"action":"pass"}.
+    When allow_new_plans is false, use "pass" for new missions and edits.
     To compose a new mission use {"action":"start","goal":"the user's full goal"}.
     To inspect, revise or stop a mission use action "status", "edit" or "stop".
     An explicit user request to restart a failed mission uses action "retry".

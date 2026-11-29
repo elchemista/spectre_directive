@@ -167,6 +167,23 @@ defmodule SpectreDirective.DirectiveActivityTest do
     end
   end
 
+  defmodule FixedStack do
+    use Spectre.Stack
+    install(Spectre.Directive, allow_new_plans: false)
+  end
+
+  defmodule FixedRoot do
+    use Spectre.Server
+
+    def handle_call({:mission, attrs}, _from, ctx),
+      do: {:reply, :ok, start_activity(ctx, {:directive, :mission}, attrs)}
+  end
+
+  defmodule FixedAgent do
+    use Spectre.Agent, stack: FixedStack, server: FixedRoot
+    model(Model)
+  end
+
   setup do
     Process.register(self(), __MODULE__)
 
@@ -180,6 +197,33 @@ defmodule SpectreDirective.DirectiveActivityTest do
       )
 
     %{root: root}
+  end
+
+  test "the installed Activity requires authored steps and rejects model changes even with a caller mode override" do
+    root =
+      start_supervised!(
+        {Server, agent: FixedAgent, consumer: self(), identity: %{subject: "fixed"}},
+        id: :fixed_root
+      )
+
+    attrs = %{goal: "Check parcel", mode: :autonomous}
+    assert :ok = GenServer.call(root, {:mission, attrs})
+    assert_receive {Server, ^root, {:activity, _, {:failed, :authored_plan_required}}}, @timeout
+    refute_received {:infer, _, _}
+
+    assert :ok =
+             GenServer.call(root, {:mission, Map.put(attrs, :steps, [%{title: "Read tracking"}])})
+
+    decide(inference("Read tracking"), %{
+      kind: "propose_patch",
+      patch: %{
+        base_version: 1,
+        operations: [%{op: "add", step: %{id: "new", title: "Different plan"}}]
+      }
+    })
+
+    assert_receive {Server, ^root, {:activity, _, {:failed, {:plan_change_not_allowed, :patch}}}},
+                   @timeout
   end
 
   test "two missions run independently while the Root handles chat and GAM consent", %{root: root} do

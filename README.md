@@ -3,11 +3,16 @@
 Directive runs resumable missions for Elixir agents. It holds a mission, plan
 and working context, and advances them one correlated request at a time.
 
-With Spectre 0.4.1, install Directive in the Stack and start an Activity when
+With Spectre 0.4.2, install Directive in the Stack and start an Activity when
 the agent receives a mission. It uses the Agent's model and scoped tools while
 the Root continues handling chat. Consequential operations use the same GAM
 Domain and approval flow as the Root. The pure reducer and standalone OTP
 runtime are also available to other Elixir hosts.
+
+Choose who defines the steps when installing Directive in your Stack.
+`allow_new_plans: true` (the default) lets a mission compose a plan from a goal.
+`allow_new_plans: false` requires an initial plan from the application and runs
+it in fixed mode. You can enable chat controls with either setting.
 
 ```mermaid
 flowchart LR
@@ -25,14 +30,14 @@ Add the packages to your application.
 ```elixir
 defp deps do
   [
-    {:spectre, "~> 0.4.1"},
+    {:spectre, "~> 0.4.2"},
     {:spectre_directive, "~> 0.2.0"}
   ]
 end
 ```
 
 Use `SPECTRE_PATH=../spectre mix test` to try this repository with a local
-Spectre 0.4.1 checkout. To try both checkouts from your application, use local
+Spectre 0.4.2 checkout. To try both checkouts from your application, use local
 dependencies with paths relative to your application.
 
 ```elixir

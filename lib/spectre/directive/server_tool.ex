@@ -52,8 +52,9 @@ defmodule Spectre.Directive.ServerTool do
 
   def prepare(_operation, _payload, _trusted), do: {:error, :invalid_directive_request}
 
-  def invoke(:new, attrs, _context) do
-    with {:ok, state} <- SpectreDirective.new(attrs), do: SpectreDirective.next(state)
+  def invoke(:new, attrs, context) do
+    with {:ok, state} <- Spectre.Directive.new_mission(attrs, context[:config] || %{}),
+         do: SpectreDirective.next(state)
   end
 
   def invoke(:next, %{state: encoded}, _context) do

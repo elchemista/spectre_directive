@@ -2,7 +2,7 @@ defmodule Spectre.Directive do
   @moduledoc """
   Authored and emergent missions, available as a pure reducer or an OTP runtime.
 
-  Install Directive in a Spectre 0.4.1 Stack, then start a mission from a
+  Install Directive in a Spectre 0.4.2 Stack, then start a mission from a
   Server callback with `start_activity(ctx, {:directive, :mission}, %{goal: goal})`.
   See `Spectre.Directive.Activity` for the supported options and model protocol.
 
@@ -49,7 +49,7 @@ defmodule Spectre.Directive do
     id: :directive,
     version: "0.2.0",
     contract: 1,
-    spectre: "~> 0.4.1",
+    spectre: "~> 0.4.2",
     provides: [{:service, :continuity}],
     requires: [],
     conflicts: [],
@@ -98,8 +98,19 @@ defmodule Spectre.Directive do
           integration,
           Spectre.Activity.Chat,
           Spectre.Directive.Chat,
-          chat
+          Keyword.put(chat, :allow_new_plans, Keyword.get(options, :allow_new_plans, true))
         )
+    end
+  end
+
+  @doc false
+  def new_mission(attrs, config) do
+    with {:ok, state} <- SpectreDirective.new(attrs) do
+      cond do
+        Keyword.get(config[:options] || [], :allow_new_plans, true) -> {:ok, state}
+        state.plan.steps == [] -> {:error, :authored_plan_required}
+        true -> {:ok, %{state | mode: :fixed}}
+      end
     end
   end
 

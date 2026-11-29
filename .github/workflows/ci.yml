@@ -1,6 +1,8 @@
 name: CI
 
 on:
+  push:
+    branches: ["0.4.2"]
   pull_request:
   workflow_dispatch:
 
@@ -14,7 +16,7 @@ concurrency:
 env:
   ELIXIR_VERSION: "1.19.x"
   OTP_VERSION: "28.x"
-  SPECTRE_REF: "af553337b3fb6ff3e28b6ac2c7dda090eece62b2"
+  SPECTRE_REF: "c78cf439c7bbaba1c3823a4f4a2cd4fb28b6e3d0"
   SPECTRE_PATH: ${{ github.workspace }}/.ci/spectre
 
 jobs:
@@ -30,7 +32,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check out Spectre 0.4.1
+      - name: Check out Spectre 0.4.2
         uses: actions/checkout@v6
         with:
           repository: elchemista/spectre
@@ -72,7 +74,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check out Spectre 0.4.1
+      - name: Check out Spectre 0.4.2
         uses: actions/checkout@v6
         with:
           repository: elchemista/spectre
