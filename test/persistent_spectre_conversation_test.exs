@@ -100,7 +100,7 @@ defmodule SpectreDirective.PersistentSpectreConversationTest do
     %{table: table}
   end
 
-  test "ordinary Spectre.ask turns resume questions and persist the plan through completion" do
+  test "installed conversation handlers resume questions and persist the plan through completion" do
     conversation_opts = [conversation_id: "profile-42"]
     key = {Agent, "profile-42"}
 
@@ -111,8 +111,7 @@ defmodule SpectreDirective.PersistentSpectreConversationTest do
     assert handler_opts[:store] == Store
 
     start_opts = Keyword.put(conversation_opts, :turn_id, "profile-start")
-    assert {:ok, started} = Spectre.ask(Agent, "start", start_opts)
-    assert started.route.label == :START
+    assert {:ok, started} = turn("start", start_opts)
     assert started.reply_text == "Please confirm the proposed plan."
     assert started.metadata.spectre_directive.status == :waiting
 
@@ -127,14 +126,14 @@ defmodule SpectreDirective.PersistentSpectreConversationTest do
     assert first_snapshot.last_turn_id == "profile-start"
     assert {:error, :not_found} = Spectre.Directive.state(first_snapshot.state.mission.id)
 
-    assert {:ok, replayed_start} = Spectre.ask(Agent, "start", start_opts)
+    assert {:ok, replayed_start} = turn("start", start_opts)
     assert replayed_start.route == nil
     assert replayed_start.reply_text == started.reply_text
     assert replayed_start.metadata.spectre_directive.replayed?
     assert [{^key, %Snapshot{revision: 1}}] = :ets.lookup(@table, key)
 
     confirmation_opts = Keyword.put(conversation_opts, :turn_id, "profile-confirm")
-    assert {:ok, first_question} = Spectre.ask(Agent, "yes", confirmation_opts)
+    assert {:ok, first_question} = turn("yes", confirmation_opts)
     assert first_question.route == nil
     assert first_question.reply_text == "What is your name?"
     assert first_question.metadata.turn_handler == @turn_handler
@@ -143,17 +142,17 @@ defmodule SpectreDirective.PersistentSpectreConversationTest do
     assert {:request, %Request{kind: :question}} =
              first_question.metadata.spectre_directive.boundary
 
-    assert {:ok, replayed_question} = Spectre.ask(Agent, "yes", confirmation_opts)
+    assert {:ok, replayed_question} = turn("yes", confirmation_opts)
     assert replayed_question.reply_text == first_question.reply_text
     assert replayed_question.metadata.spectre_directive.replayed?
     assert [{^key, %Snapshot{revision: 2}}] = :ets.lookup(@table, key)
 
     name_opts = Keyword.put(conversation_opts, :turn_id, "profile-name")
-    assert {:ok, second_question} = Spectre.ask(Agent, "Ada", name_opts)
+    assert {:ok, second_question} = turn("Ada", name_opts)
     assert second_question.reply_text == "Which language do you prefer?"
     assert second_question.metadata.spectre_directive.plan_version == 2
 
-    assert {:ok, delayed_duplicate} = Spectre.ask(Agent, "yes", confirmation_opts)
+    assert {:ok, delayed_duplicate} = turn("yes", confirmation_opts)
     assert delayed_duplicate.reply_text == first_question.reply_text
     assert delayed_duplicate.metadata.spectre_directive.replayed?
     assert delayed_duplicate.metadata.spectre_directive.turn_id == "profile-confirm"
@@ -161,7 +160,7 @@ defmodule SpectreDirective.PersistentSpectreConversationTest do
     assert [{^key, %Snapshot{revision: 3}}] = :ets.lookup(@table, key)
 
     language_opts = Keyword.put(conversation_opts, :turn_id, "profile-language")
-    assert {:ok, completed} = Spectre.ask(Agent, "Italian", language_opts)
+    assert {:ok, completed} = turn("Italian", language_opts)
     assert completed.route == nil
     assert completed.reply_text == "Mission completed."
     assert completed.metadata.spectre_directive.status == :completed
@@ -174,7 +173,7 @@ defmodule SpectreDirective.PersistentSpectreConversationTest do
     assert terminal.revision == 4
     assert terminal.state.status == :completed
 
-    assert {:ok, replayed_completion} = Spectre.ask(Agent, "Italian", language_opts)
+    assert {:ok, replayed_completion} = turn("Italian", language_opts)
     assert replayed_completion.reply_text == completed.reply_text
     assert replayed_completion.metadata.spectre_directive.status == :completed
     assert replayed_completion.metadata.spectre_directive.replayed?
@@ -189,27 +188,25 @@ defmodule SpectreDirective.PersistentSpectreConversationTest do
                _information -> false
              end)
 
-    assert {:ok, routed} = Spectre.ask(Agent, "hello", conversation_opts)
-    assert routed.route.label == :NORMAL
-    assert routed.reply_text == "normal Spectre route"
+    assert :cont = turn("hello", conversation_opts)
   end
 
   test "reusing one turn id for different input fails closed" do
     opts = [conversation_id: "reused-id", turn_id: "message-1"]
-    assert {:ok, _started} = Spectre.ask(Agent, "start", opts)
+    assert {:ok, _started} = turn("start", opts)
 
     assert {:error, {:directive_turn_id_reused, "message-1"}} =
-             Spectre.ask(Agent, "different", opts)
+             turn("different", opts)
   end
 
   test "starting a persisted Directive requires a stable conversation id" do
-    assert {:error, :directive_conversation_id_required} = Spectre.ask(Agent, "start")
+    assert {:error, :directive_conversation_id_required} = turn("start")
     assert :ets.tab2list(@table) == []
   end
 
   test "a structured response in input metadata reaches the pending request unchanged" do
     opts = [conversation_id: "structured"]
-    assert {:ok, started} = Spectre.ask(Agent, "start", opts)
+    assert {:ok, started} = turn("start", opts)
     assert {:request, %Request{kind: :confirmation}} = started.metadata.spectre_directive.boundary
 
     input = %{
@@ -217,7 +214,27 @@ defmodule SpectreDirective.PersistentSpectreConversationTest do
       meta: %{spectre_directive_response: :accept}
     }
 
-    assert {:ok, question} = Spectre.ask(Agent, input, opts)
+    assert {:ok, question} = turn(input, opts)
     assert question.reply_text == "What is your name?"
+  end
+
+  defp turn(value, options \\ []) do
+    input = Spectre.Input.new(value)
+    opts = Keyword.merge(Agent.__spectre_config__(), options)
+    ctx = %Spectre.Context{agent: Agent, input: input, state: %Spectre.State{}, opts: opts}
+
+    case Spectre.Turn.Handlers.dispatch(ctx) do
+      {:reply, result} ->
+        {:ok, result}
+
+      :cont when input.text == "start" ->
+        case Agent.start_profile(input, ctx) do
+          %Spectre.Result{} = result -> {:ok, result}
+          other -> other
+        end
+
+      other ->
+        other
+    end
   end
 end

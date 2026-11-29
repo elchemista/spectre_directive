@@ -1,4 +1,24 @@
-# Directive with Spectre 0.4.1 AgentServer
+# Directive with Spectre AgentServer
+
+## Compose and control missions in chat
+
+Enable the conversation integration on the installation that owns missions.
+
+```elixir
+install Spectre.Directive, chat: [model: MyApp.Model, tools: %{"lookup" => {:catalog, :lookup}}]
+```
+
+The package receives the current message, recent turns and active mission references.
+It can pass a turn back to normal routing, create an Activity from a goal, request the
+current plan, revise a running mission, or cancel it. When more than one mission fits,
+the user can name the execution reference. A chat-created mission can invoke only
+the tool aliases supplied by the application. Governed tools use the AgentServer's GAM.
+
+The Root receives progress and results in `handle_activity/3`. In particular,
+`{:message, {:mission_status, status}}` contains the goal, plan version and steps.
+A revision retires the previous input request. Reply to the replacement request
+with its activity reference and the new pending ID and revision.
+
 
 [README](../README.md) · [Migration](MIGRATING_TO_0_4.md) · [Public API](PUBLIC_API.md)
 

@@ -190,18 +190,20 @@ defmodule SpectreDirective.Integration.SpectreAgent do
       }
     }
 
-    opts =
-      spectre_opts
-      |> Keyword.put(:turn_handlers, [{TurnHandler, owner: owner}])
-      |> Keyword.put(:via, [:regex])
-      |> Keyword.put(:semantic_cache?, false)
-      |> Keyword.put(:input_pipeline, [])
-      |> Keyword.put_new(:chat_history_limit, false)
+    opts = Keyword.merge(agent.__spectre_config__(), spectre_opts)
 
-    # Spectre is deliberately optional, so this adapter cannot reference it
-    # directly at compile time.
-    # credo:disable-for-next-line Credo.Check.Refactor.Apply
-    apply(@spectre_module, :ask, [agent, input, opts])
+    request = %{
+      agent: agent,
+      input: input,
+      state: struct(Spectre.State),
+      assigns: %{},
+      memory: nil
+    }
+
+    case TurnHandler.handle_turn(request, Keyword.put(opts, :owner, owner)) do
+      {:reply, reply} -> {:ok, reply}
+      {:error, _reason} = error -> error
+    end
   rescue
     error -> {:error, {:spectre_exception, error.__struct__, Exception.message(error)}}
   catch

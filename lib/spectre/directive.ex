@@ -79,9 +79,28 @@ defmodule Spectre.Directive do
   @doc "Registers the on-demand `{:directive, :mission}` Activity type."
   @impl Spectre.Stack.Installable
   @spec integration(map() | keyword()) :: Spectre.Integration.t()
-  def integration(_config) do
-    Spectre.Integration.new()
-    |> Spectre.Integration.activity(:mission, Spectre.Directive.Activity)
+  def integration(config) do
+    integration =
+      Spectre.Integration.activity(
+        Spectre.Integration.new(),
+        :mission,
+        Spectre.Directive.Activity
+      )
+
+    options = Map.get(config, :options, [])
+
+    case Keyword.get(options, :chat, false) do
+      false ->
+        integration
+
+      chat when is_list(chat) ->
+        Spectre.Integration.service(
+          integration,
+          Spectre.Activity.Chat,
+          Spectre.Directive.Chat,
+          chat
+        )
+    end
   end
 
   @doc "Imports the Directive DSL and installs the appropriate host integration."

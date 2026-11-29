@@ -183,6 +183,23 @@ defmodule Spectre.Directive.Activity do
   @spec handle_signal(term(), Context.t()) :: Context.t()
   def handle_signal(_signal, %{assigns: %{directive_handoff: %{}}} = ctx), do: ctx
 
+  def handle_signal(:status, ctx) do
+    with {:ok, state} <- restore(ctx) do
+      step = SpectreDirective.Plan.current_step(state.plan)
+
+      status = %{
+        goal: state.mission.goal,
+        step: step && step.title,
+        version: state.plan.version,
+        steps: Enum.map(state.plan.steps, &Map.take(&1, [:title, :status]))
+      }
+
+      message_parent(ctx, {:mission_status, status})
+    else
+      {:error, reason} -> failed(ctx, reason)
+    end
+  end
+
   def handle_signal({:revise, notes}, ctx) do
     with {:ok, state} <- restore(ctx),
          {:ok, updated} <- Engine.revise(state, %{revision: notes}) do
